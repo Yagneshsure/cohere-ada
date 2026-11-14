@@ -1,0 +1,23 @@
+# Core CV / ML
+opencv-python>=4.8.0
+numpy>=1.24.0
+ultralytics>=8.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# MediaPipe (driver monitoring)
+mediapipe>=0.9.0
+
+# TTS — Piper (neural, offline)
+piper-tts>=1.2.0
+sounddevice>=0.4.6
+
+# Config / data
+pyyaml>=6.0
+scipy>=1.11.0
+
+# Demo UI (choose one: gradio or streamlit)
+gradio>=4.0.0
+
+# Misc
+pydantic>=2.0.0

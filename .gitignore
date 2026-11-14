@@ -1,0 +1,76 @@
+# ── Python ─────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+env/
+
+# ── Models & weights (download separately — see README) ──
+models/*.onnx
+models/*.pt
+models/*.pth
+models/*.bin
+*.weights
+
+# ── Piper voice models (download separately) ──────────
+voices/*.onnx
+voices/*.onnx.json
+
+# ── Datasets & video (never commit media) ─────────────
+data/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.gif
+
+# ── Outputs (logs, annotated videos, results) ─────────
+outputs/
+
+# ── IDE / OS ───────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Jupyter ────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Testing / coverage ─────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ── Secrets (never commit API keys) ────────────────────
+.env
+.env.*
+*.key
+*token*
+
+# ── Demos: keep the script, not the generated media ────
+demo/assets/*.mp4
+demo/assets/*.png
+!demo/assets/.gitkeep

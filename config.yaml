@@ -1,0 +1,119 @@
+# Cohere ADAS — Configuration
+# All thresholds and paths live here. Nothing is hardcoded in code.
+
+# ── Source ──────────────────────────────────────────────────────
+source:
+  default: 0          # 0 = webcam, or a path to a video file
+  width: 1280
+  height: 720
+  fps_target: 30
+
+# ── Pipeline ────────────────────────────────────────────────────
+pipeline:
+  queue_maxsize: 30          # drop old frames if consumer is behind
+  drop_old_frames: true      # never block the camera
+  target_fps: 30             # used for time-based calculations
+
+# ── Lane Detection ──────────────────────────────────────────────
+lane:
+  enabled: true
+  roi_top: 0.45              # crop top of frame (lanes are in bottom)
+  perspective_src:           # source quad for bird's-eye warp
+    [600, 450], [680, 450], [120, 680], [0, 680]
+  perspective_dst:           # destination quad
+    [100, 0], [1180, 0], [1180, 720], [100, 720]
+  poly_degree: 2
+  smooth_history: 5          # number of frames to average
+  min_pixels: 100            # min lane pixels to fit
+  # Lane departure warning thresholds
+  departure_threshold_px: 20  # how close to lane line before warning
+  debounce_sec: 0.5           # ignore crossings shorter than this
+  # Turn signal input (optional external signal)
+  turn_signal_active: false
+
+# ── Collision Warning (FCW) ─────────────────────────────────────
+collision:
+  enabled: true
+  vehicle_class: car         # YOLO class to track
+  confidence_threshold: 0.5
+  ahead_region:              # only consider vehicles in front
+    ymin: 0.3
+    ymax: 1.0
+    xmin: 0.2
+    xmax: 0.8
+  # Distance calibration: meters per pixel at reference height
+  # Calibrate: a car 1.5m tall at 30m distance = ~120px
+  ref_height_m: 1.5
+  ref_distance_m: 30.0
+  meters_per_pixel_at_ref: 0.125
+  # TTC thresholds (seconds)
+  caution_ttc: 2.5
+  danger_ttc: 1.5
+  clear_ttc: 4.0             # hysteresis: clear above this
+  min_ttc: 0.3               # floor to avoid divide-by-zero
+  max_distance_m: 100.0      # ignore vehicles farther than this
+
+# ── Sign Recognition (TSR) ──────────────────────────────────────
+signs:
+  enabled: false             # set true to enable
+  confidence_threshold: 0.6
+  sign_model_path: models/sign_classifier.onnx
+  # Map class index → speed limit label
+  class_map:
+    0: 20
+    1: 30
+    2: 50
+    3: 60
+    4: 70
+    5: 80
+    6: 100
+    7: 120
+    8: "no-entry"
+    9: "stop"
+
+# ── Driver Monitoring ───────────────────────────────────────────
+driver:
+  enabled: false             # set true to enable
+  ear_threshold: 0.20        # eye aspect ratio below this = closed
+  perclos_threshold: 0.40    # % of time eyes closed over window
+  window_sec: 10             # PERCLOS window
+  debounce_sec: 3.0          # ignore brief closures
+
+# ── Voice Announcer ─────────────────────────────────────────────
+voice:
+  enabled: true
+  backend: piper             # piper | pyttsx3 | coqui
+  voices_dir: voices
+  caution_voice: en_US-lessac-medium.onnx
+  danger_voice: en_US-hvc-medium.onnx
+  info_voice: en_US-amy-medium.onnx
+  rate_caution: 160          # words per minute
+  rate_danger: 185
+  rate_info: 150
+  # Only speak on state transitions, never every frame
+  speak_on_transition: true
+  # Interrupt current speech if a higher-severity warning arrives
+  interrupt_on_higher_severity: true
+  # Cooldown between consecutive identical warnings (seconds)
+  cooldown_sec: 2.0
+
+# ── Alerts ──────────────────────────────────────────────────────
+alerts:
+  severity_order:            # higher = more severe (for interrupt logic)
+    info: 1
+    caution: 2
+    danger: 3
+  # Hysteresis: warn at low threshold, clear at high
+  hysteresis: true
+
+# ── Evaluation / Harness ────────────────────────────────────────
+evaluation:
+  test_clips_dir: data/test_clips
+  expected_events_file: data/expected_events.json
+  false_alarm_metric: "alarms_per_hour"
+
+# ── Logging ─────────────────────────────────────────────────────
+logging:
+  level: INFO
+  log_file: outputs/events.jsonl
+  log_video: false          # set true to save annotated output video
